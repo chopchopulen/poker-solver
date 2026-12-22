@@ -1,3 +1,12 @@
+# Progress: dashboard run (started 2026-12-21)
+If context resets: read this section, then PLAN.md, AUDIT.md and DECISIONS.md, and continue at "Next".
+
+- **Done:** Phase 0 (inventory, AUDIT.md). Baseline 124 tests pass; verify scripts pass.
+- **Next:** Phase 1 (PLAN.md).
+- **Open issues:** see OPEN entries in AUDIT.md.
+
+---
+
 # Progress log
 - P1.1 scaffold done: package inits, scripts/, requirements.txt, pytest.ini, tests/test_smoke.py; pytest -q 7 passed.
 - P1.2 games/base.py abstract Game + tests/test_base.py; pytest -q 18 passed.

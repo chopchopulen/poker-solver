@@ -1,84 +1,67 @@
-# PLAN
+# Audit, experiments and dashboard: plan
 
-Task queue for overnight.sh. Format: `- [ ] ID | model | task | done when: check`. `[x]` = done, `[!]` = blocked (reason in PROGRESS.md).
-Long runs go in scripts/ and write to analysis/*.csv. Tests stay under ~10 s total.
+**Goal:** prove the solvers right against ground truth that shares no code with them, measure what matters for a trading interview, and show it in an offline dashboard where every number traces to `results/*.json`.
 
-## Phase 1: Kuhn + vanilla CFR
-- [x] P1.1 | haiku | Scaffold: add __init__.py to games/ solvers/ eval/ agents/ play/ tests/; add scripts/ dir; requirements.txt (numpy, pytest, matplotlib); pytest.ini with testpaths=tests; tests/test_smoke.py that imports every package | done when: `pytest -q` passes
-- [x] P1.2 | sonnet | games/base.py: abstract Game class with initial_state, is_terminal, is_chance, chance_outcomes (action, prob), current_player, legal_actions, next_state, utility(state, player), infoset_key(state, player); docstrings on each | done when: test that a subclass missing a method cannot be instantiated passes
-- [x] P1.3 | sonnet | games/kuhn.py implementing Game (3 cards, ante 1, bet 1, histories p/b); tests: 6 equally likely deals, every terminal payoff hand-checked against Kuhn rules, infoset key contains only own card + public history | done when: `pytest -q` passes
-- [x] P1.4 | sonnet | solvers/cfr.py: vanilla CFR, full tree traversal, chance nodes weighted by probability, regret matching, average strategy weighted by own reach; eval/game_value.py computes expected value of a strategy profile | done when: test that 2000 iterations gives P1 value within 0.005 of -1/18 passes
-- [x] P1.5 | sonnet | scripts/run_kuhn_cfr.py: 100k iterations, writes analysis/kuhn_cfr.csv (infoset, action probs) and prints one summary line; test (small iters) that average strategy fits the known equilibrium family: P1 bets J with alpha in [0,1/3], bets K with 3*alpha, calls Q with alpha+1/3; P2 bets K/calls K always, bluffs J 1/3 after check, calls Q 1/3 | done when: script runs, value within 1e-3 of -1/18, family test passes
-- [x] P1.6 | sonnet | Docs: LEARNING.md Phase 1 entry (what CFR does, regret matching + average strategy math in LaTeX, 3 Q&As); README Kuhn/CFR sections and run command | done when: both files updated, `pytest -q` passes
-- [x] P1.7 | opus | VERIFY Phase 1: review kuhn.py payoffs and cfr.py math line by line, rerun scripts/run_kuhn_cfr.py, confirm value vs -1/18 and equilibrium family, check LEARNING.md math; fix anything wrong; mark Phase 1 DONE in PROGRESS.md | done when: all checks pass and PROGRESS.md says Phase 1 DONE
+**Architecture:** `oracle/` re-implements each game's rules and solves it by linear programming. `experiments/*.py` write `results/*.json`. `dashboard/build.py` packs those into `dashboard/data.js`; `scripts/build_docs.py` fills numbers into the written docs.
 
-## Phase 2: Best response + exploitability
-- [x] P2.1 | sonnet | eval/best_response.py: exact best response value for one player vs a fixed strategy profile (aggregate opponent and chance reach per infoset, then pick best action per infoset) | done when: tests pass: BR value vs CFR Kuhn equilibrium within 1e-3 of game value for each player; BR vs uniform >= value of uniform
-- [x] P2.2 | sonnet | eval/exploitability.py: exploitability = (BR_1(sigma_2) + BR_2(sigma_1)) / 2, plus mbb/hand helper | done when: tests pass: exploitability of CFR 5k-iter Kuhn strategy < 0.01, uniform strategy > 0.05, always >= 0
-- [x] P2.3 | sonnet | scripts/kuhn_convergence.py: vanilla CFR to 100k iters, logs exploitability at log-spaced iterations to analysis/kuhn_convergence.csv (solver, iter, seconds, exploitability), one summary line | done when: csv exists and exploitability at last row < at first row
-- [x] P2.4 | haiku | analysis/plot_convergence.py: log-log plot exploitability vs iterations from the csv, saved to analysis/kuhn_convergence.png; add entry to analysis/results.md with exact reproduce command | done when: png exists, results.md entry has command
-- [x] P2.5 | sonnet | Docs: LEARNING.md Phase 2 entry (best response, exploitability, O(1/sqrt(T)) bound in LaTeX, 3 Q&As); README chart + results row | done when: files updated, `pytest -q` passes
-- [x] P2.6 | opus | VERIFY Phase 2: review best_response.py for infoset aggregation bugs (no peeking at opponent cards), confirm exploitability -> 0, check log-log slope is about -0.5 or better from csv; fix issues; mark Phase 2 DONE in PROGRESS.md | done when: checks pass and PROGRESS.md says Phase 2 DONE
+**Spec:** `PROMPT.md`. **Rules:** `CLAUDE.md`. **Execution:** inline, no approval stops (DECISIONS D2).
 
-## Phase 3: CFR+
-- [x] P3.1 | sonnet | solvers/cfr_plus.py: regrets floored at 0 (regret-matching+), alternating updates, linearly weighted average strategy | done when: tests pass: Kuhn value within 0.005 of -1/18 after 1000 iters, exploitability < vanilla CFR at same iters
-- [x] P3.2 | sonnet | Extend scripts/kuhn_convergence.py with --solver cfr_plus; append to csv; compute speedup = iters for vanilla to reach exploitability 1e-3 / iters for CFR+, print one summary line and write analysis/kuhn_speedup.csv | done when: both solvers in csv, speedup csv exists
-- [x] P3.3 | haiku | Update plot_convergence.py to draw both solvers on one log-log chart; results.md entry for speedup with command | done when: png shows 2 lines, results.md updated
-- [x] P3.4 | sonnet | Docs: LEARNING.md Phase 3 entry (CFR+ changes and why they speed up convergence, LaTeX, 3 Q&As); README CFR+ row | done when: files updated, `pytest -q` passes
-- [x] P3.5 | opus | VERIFY Phase 3: review cfr_plus.py (floor at 0, averaging weights, alternation), rerun convergence script, confirm speedup number matches csv; mark Phase 3 DONE in PROGRESS.md | done when: checks pass and PROGRESS.md says Phase 3 DONE
+## Constraints
+- Seeds are fixed and listed in each results file. Random quantities are mean ± SE across seeds.
+- `oracle/` never imports `games/`, `solvers/` or `eval/`.
+- Dashboard opens by double-click, offline, no CDN.
+- No new games, no big rewrites, no parameter tuned after seeing its result.
 
-## Phase 4: Leduc + MCCFR
-- [x] P4.1 | sonnet | games/leduc.py: 6 cards (2 suits x J,Q,K), ante 1, raise 2 in round 1 and 4 in round 2, max 2 raises per round, public card after round 1, pair beats high card; tests for deal count, sample terminal payoffs, fold payoffs, infoset keys hide opponent card | done when: `pytest -q` passes
-- [x] P4.2 | sonnet | Make CFR, CFR+, best response, exploitability run on Leduc (generic over Game); tests with small iteration counts that exploitability decreases | done when: `pytest -q` passes in < 10 s
-- [x] P4.3 | sonnet | solvers/mccfr.py: external-sampling MCCFR with seeded RNG | done when: tests pass: Kuhn value within 0.02 of -1/18 after 20k iters, exploitability decreases on Leduc
-- [x] P4.4 | sonnet | scripts/leduc_benchmark.py: run vanilla CFR, CFR+, MCCFR on Leduc for a fixed wall-clock budget each (total < 8 min), log exploitability in mbb/hand vs seconds to analysis/leduc_benchmark.csv, one summary line per solver | done when: csv has all 3 solvers
-- [x] P4.5 | haiku | analysis/plot_leduc.py: exploitability (mbb/hand) vs time, log scale, all solvers, saved to analysis/leduc_benchmark.png; results.md entry with command | done when: png exists, results.md updated
-- [x] P4.6 | sonnet | Docs: LEARNING.md Phase 4 entry (Leduc rules, MCCFR external sampling, unbiased estimator math in LaTeX, 3 Q&As); README Leduc + MCCFR rows and chart | done when: files updated, `pytest -q` passes
-- [x] P4.7 | opus | VERIFY Phase 4: review leduc.py rules and payoffs, mccfr.py sampling weights; compare Leduc game value from CFR+ to the published value (about -0.0856 for P1, confirm from a source); sanity-check mbb/hand units; mark Phase 4 DONE in PROGRESS.md | done when: checks pass and PROGRESS.md says Phase 4 DONE
+## Phase 2: correctness tests
+| File | Proves | Ground truth |
+|---|---|---|
+| `oracle/sequence_form.py` | Exact game value and best response for any finite two-player zero-sum game, from a list of terminal outcomes | Von Stengel's sequence-form LP, solved by HiGHS |
+| `oracle/rules.py` | Kuhn, Leduc and market-making outcomes written from the rules | Written rules, not `games/` |
+| `tests/test_oracle.py` | The oracle itself: Kuhn = -1/18, matching pennies, a biased coin game | Hand-solved values |
+| `tests/test_ground_truth.py` | CFR value inside the LP value's tolerance; repo best response = LP best response on equilibrium, uniform and random profiles; valid distribution at every infoset, for Kuhn, Leduc and market making (1 and 2 rounds) | `oracle/` |
+| `tests/test_pushfold_truth.py` | LP value matches CFR+ at 5, 10, 20 BB; AA always shoves at 1-20 BB; valid probabilities | LP over 169 classes |
+| `tests/test_mm_ledger.py` | cash + inventory x V = reported P&L, every round, 1- and 2-round games; P&L parts add up | A separate ledger that only sees fills |
+| `tests/test_mm_spread.py` | For any taker strategy, a wider spread at the same mid never costs the maker when the taker best-responds | Direct enumeration |
 
-## Phase 5: Bots + best response vs bots
-- [x] P5.1 | sonnet | agents/base.py Agent interface (act(game, state, infoset) -> action, reset); agents/equilibrium.py samples from a saved average strategy; scripts/save_strategies.py writes analysis/strategies/{kuhn,leduc}.json | done when: tests pass: equilibrium agent only plays legal actions with stored probabilities
-- [x] P5.2 | sonnet | agents/bots.py: always-call, always-raise, tight (raises/calls only strong hands), random | done when: tests pass: each bot only plays legal actions and matches its rule
-- [x] P5.3 | sonnet | eval/match.py: play N mirrored hand pairs (same deal, seats swapped), seeded; return mean chips/hand, mbb/hand, and 95% CI | done when: tests pass: agent vs itself CI contains 0; always-raise vs always-call is deterministic per deal
-- [x] P5.4 | sonnet | agents/exploiter.py: plays the exact best response to a known fixed bot strategy (uses eval/best_response.py) | done when: test passes: exploiter's exact EV vs each bot >= equilibrium agent's exact EV vs that bot
-- [x] P5.5 | sonnet | scripts/bot_matches.py: equilibrium and exploiter vs each bot on Leduc, enough hands for tight CIs (run time < 8 min), write analysis/bot_matches.csv, results.md entry with command | done when: csv has all pairings with CIs
-- [x] P5.6 | sonnet | Docs: LEARNING.md Phase 5 entry (mirrored hands, variance reduction, CI formula in LaTeX, 3 Q&As); README results rows | done when: files updated, `pytest -q` passes
-- [x] P5.7 | opus | VERIFY Phase 5: check simulated exploiter win rates fall within CI of the exact BR values, check CI math and mirroring, confirm no hand-typed numbers; mark Phase 5 DONE in PROGRESS.md | done when: checks pass and PROGRESS.md says Phase 5 DONE
+Push/fold tightening is flagged by the experiment, not asserted: a real equilibrium may contain such gaps.
 
-## Phase 6: Adaptive agent
-- [x] P6.1 | sonnet | agents/adaptive.py: online opponent model (Dirichlet counts per opponent infoset-visible situation, prior centered on equilibrium), best response to the model mixed with equilibrium by a confidence weight that grows with observations | done when: tests pass: with no observations it plays equilibrium; after many always-call hands its strategy moves toward the exploiter's
-- [x] P6.2 | sonnet | Safety: cap exploitation weight so loss vs an equilibrium opponent stays small; test adaptive vs equilibrium agent over mirrored hands | done when: test passes: adaptive vs equilibrium CI lower bound > -50 mbb/hand (Leduc)
-- [x] P6.3 | sonnet | scripts/adaptive_matches.py: adaptive vs each bot and vs equilibrium, write analysis/adaptive_matches.csv with CIs and compare to exploiter + equilibrium rows; results.md entry with command | done when: csv complete
-- [x] P6.4 | sonnet | Docs: LEARNING.md Phase 6 entry (opponent modeling, safe exploitation trade-off, LaTeX, 3 Q&As); README adaptive row | done when: files updated, `pytest -q` passes
-- [x] P6.5 | opus | VERIFY Phase 6: review adaptive.py for leakage (model must use only what the agent observes), check win rates beat equilibrium vs weak bots and stay safe vs equilibrium; mark Phase 6 DONE in PROGRESS.md | done when: checks pass and PROGRESS.md says Phase 6 DONE
+## Phase 3: experiments
+| ID | File | Measures | Why it matters in an interview |
+|---|---|---|---|
+| E1 | `ground_truth.py` | LP value vs CFR+ value and exploitability, all four games | "How do you know it's right?" |
+| E2 | `convergence.py` | Exploitability vs iterations, tree nodes and seconds, log-log slope; MCCFR over 10 seeds | Variance vs cost trade-off |
+| E3 | `pushfold_ranges.py` | Ranges and EV edge, 1-20 BB; HoldemResources comparison at 5-20 BB; per-hand threshold on a 0.1 BB grid; every hand and depth where the range tightens; **how exploitable the published chart is in our model** | Turns "98% agree" into chips |
+| E4 | `pushfold_noise.py` | Ten independently seeded equity tables: how far ranges and values move | Are disagreements noise? |
+| E5 | `pushfold_heuristics.py` | EV lost by shove-top-X%, always-shove and similar, vs the Nash caller and vs a best responder | Cost of a simple rule |
+| E6 | `mm_matches.py` | Our maker and a fair-value maker vs random, informed, insider and adaptive takers; 20 seeds; edge per trade, fill rate, adverse selection, P&L; exact EV as a check | Market-making P&L attribution |
+| E7 | `mm_structure.py` | (a) wider spread grids: does the maker always take the widest? (b) worst-case cost of quoting fair value, which reveals the maker's card (c) value of updating the second quote after a fill, vs not | Adverse selection, information leakage, inventory skew |
+| E8 | `kuhn_trace.py` | Regret, current and average strategy per infoset, by iteration | Feeds the "How CFR works" page |
+| E9 | `leduc_agents.py` | Adaptive agent (both caps) vs 4 bots and equilibrium over 10 seeds; exact exploitability of the policy it ends with | Exploiting vs being exploitable |
 
-## Phase 7: Terminal play
-- [x] P7.1 | sonnet | play/cli.py: `python -m play.cli --game kuhn|leduc --seed N`, human vs equilibrium bot, shows bot's action probabilities at its infoset after each move, running chip total; input/output injectable | done when: `python -m play.cli --help` works
-- [x] P7.2 | haiku | tests/test_cli.py: scripted inputs play full Kuhn and Leduc hands, invalid input reprompts | done when: `pytest -q` passes
-- [x] P7.3 | sonnet | Docs: README play section; LEARNING.md Phase 7 short entry with 3 Q&As | done when: files updated
-- [x] P7.4 | opus | VERIFY Phase 7: play one scripted hand per game, confirm shown probabilities match stored strategy and chips are correct; mark Phase 7 DONE in PROGRESS.md | done when: checks pass and PROGRESS.md says Phase 7 DONE
+`RESULTS.md` is generated.
 
-## Phase 8: README + writeup
-- [x] P8.1 | sonnet | scripts/make_results_table.py: builds README results table from analysis/*.csv (every row includes its reproduce command) and inserts it between markers in README.md | done when: script runs, README table filled from csvs
-- [x] P8.2 | haiku | README polish: real quickstart commands, embed both charts, link LEARNING.md and analysis/results.md | done when: every command in README runs
-- [x] P8.3 | sonnet | analysis/writeup.md: 1-2 page writeup (method, results table, limits; no "solved poker" claims) plus a short summary using only numbers from csvs | done when: file exists, every number traceable to a csv
-- [x] P8.4 | opus | VERIFY Phase 8: rerun fast commands from analysis/results.md, confirm numbers match README/writeup, grep for overclaims; mark Phase 8 DONE in PROGRESS.md | done when: checks pass and PROGRESS.md says Phase 8 DONE
+## Phase 4: dashboard (`dashboard/`)
+Plain HTML, local Plotly, one shared `style.css`. Pages: Overview, Convergence, Range explorer, How CFR works, Market making, and (added) Exploiting opponents. Every displayed number is written by JavaScript from `data.js`; static HTML contains no result numbers.
 
-## Phase 9: Market-making card game
-- [x] P9.1 | haiku | Scaffold games/market_making.py: MMConfig dataclass (deck_size=10, mids, spreads, taker_sees=1, noise_prob=0.25, rounds=1) with validate() (taker_sees in 0..2, rounds in 1..2, spreads > 0, 0<=noise_prob<=1, deck_size>=3); MarketMakingGame(Game) stub whose methods raise NotImplementedError; tests/test_market_making.py checks defaults validate and bad configs raise ValueError | done when: `pytest -q` passes
-- [x] P9.2 | sonnet | Implement 1-round MarketMakingGame per CLAUDE.md Phase 9 spec: chance deals (MM, taker, hidden) w/o replacement, noise chance node, MM action = (mid, spread) index, taker buy/sell/pass, zero-sum utility; infoset keys include only visible cards per taker_sees + quote; tests: chance probs sum to 1, hand-checked payoffs for buy/sell/pass, keys hide unseen cards for taker_sees 0/1/2, utility(0)+utility(1)=0 | done when: `pytest -q` passes
-- [x] P9.3 | sonnet | scripts/mm_solve.py: solve default config with CFR+ (args: --deck --taker-sees --noise --iters), log exploitability by iteration to analysis/mm_game_convergence.csv, save avg strategy to analysis/mm_game_strategy.csv, one summary line; test that small deck (5 cards, tiny grid) reaches exploitability < 0.01 quickly | done when: default run exploitability < 1e-3 (game units) and summary line logged in PROGRESS.md with command
-- [x] P9.4 | sonnet | Experiment (a): scripts/mm_quotes.py -> analysis/mm_game_quotes.csv (mm_card, avg_mid, avg_spread, E[V|mm_card] computed exactly from deck) + analysis/mm_game_quotes.png (avg mid vs E[V|card], y=x ref); report max |avg_mid - E[V|card]| | done when: csv+png exist, deviation reported in PROGRESS.md (do not tune grid to force a result)
-- [x] P9.5 | sonnet | Experiments (b)+(c): scripts/mm_info.py sweeps taker_sees 0/1/2 (noise_prob fixed, plus one second noise level) -> analysis/mm_game_info.csv (taker_sees, noise, avg_spread, trade_rate, MM EV, MM EV vs informed flow, MM EV vs noise flow, exploitability) + analysis/mm_game_info.png | done when: csv+png exist, every config exploitability < 1e-3, monotonicity of spread stated as observed (true or false)
-- [x] P9.6 | sonnet | Optional (d) 2-round: rounds=2, MM requotes after seeing round-1 taker action (same private info); use small deck (e.g. 6) + small grid; tests for tree shape and key visibility; scripts/mm_2round.py -> analysis/mm_game_2round.csv (round-2 avg mid after buy/sell/pass vs round 1) | done when: exploitability < 1e-3 and csv exists; if not feasible in time, mark [!] with reason (optional part)
-- [x] P9.7 | sonnet | Docs: LEARNING.md Phase 9 entry (game, why noise traders are needed, Glosten-Milgrom bid/ask = E[V | trade direction], adverse selection, LaTeX, 3 Q&As); README "Market-making game" section with plots; analysis/results.md rows each with exact command | done when: files updated, every number traceable to a csv
-- [x] P9.8 | opus | VERIFY Phase 9: review market_making.py payoffs/visibility line by line, rerun mm_solve/mm_quotes/mm_info, confirm numbers match csv/README/results.md, recompute E[V|card] independently, grep for overclaims; fix anything wrong; mark Phase 9 DONE in PROGRESS.md | done when: all checks pass and PROGRESS.md says Phase 9 DONE
+## Phase 5: verify and explain
+Headless Chrome opens every page at desktop and phone width, drives the controls, fails on console errors and blank charts, and compares every displayed number with `results/`. Then EXPLAIN.md, INTERVIEW_QA.md (25 questions), REPORT.md.
 
-## Phase 10: HU no-limit push/fold
-- [x] P10.1 | haiku | Scaffold games/holdem_classes.py: 169 class labels (AA, AKs, AKo, ...), combos per class (cards as rank+suit strings), 13x13 grid position (pairs diagonal, suited upper, offsuit lower); add eval7 to requirements.txt (pip install; if build fails use treys and note in PROGRESS.md); tests: combo counts sum 1326, 6/4/12 per type, grid covers 169 cells once | done when: `pytest -q` passes
-- [x] P10.2 | sonnet | scripts/pushfold_equity.py: 169x169 all-in preflop equity table (ties = half) with card removal; w[i][j] = # non-conflicting combo pairs; Monte Carlo boards per class pair (enough for std err < 0.002, report it) -> cache analysis/pushfold_equity.npz (eq, w, labels, samples, seed); validate a few class pairs against exact full-board enumeration computed by the script (not hand-typed); tests: eq+eq.T==1 off-diagonal within std err, w symmetric, w[AA][AA]==6 | done when: npz cached, validation errors logged in PROGRESS.md with command
-- [x] P10.3 | sonnet | solvers/pushfold.py: given eq, w, stack S: SB shove probs per class, BB call probs per class; payoffs per CLAUDE.md Phase 10 spec; vectorized CFR+ (or fictitious play) with averaging; best_response + exploitability (BB per hand); tests with a tiny synthetic 3-class table (known answer: monotone equities -> threshold strategies), exploitability decreases | done when: `pytest -q` passes in < 10 s
-- [x] P10.4 | sonnet | scripts/pushfold_solve.py: stacks 1..20 -> analysis/pushfold_ranges.csv (stack, hand, shove, call), analysis/pushfold_summary.csv (stack, shove% and call% combo-weighted, exploitability, iters) + analysis/pushfold_shove_call.png and 13x13 charts analysis/pushfold_chart_{2,5,10,15,20}.png | done when: every stack exploitability < 1e-3 BB; shove% at S=1 and trend vs S reported as observed
-- [x] P10.5 | sonnet | play/pushfold.py: `python -m play.pushfold --stack 10 --hand AJo` prints shove prob, call prob, one line; reads analysis/pushfold_ranges.csv; rejects bad hand/stack; tests via subprocess or main(argv) | done when: `pytest -q` passes and command prints values matching csv
-- [x] P10.6 | sonnet | Docs: LEARNING.md Phase 10 entry (push/fold game, card removal, equilibrium/exploitability math in LaTeX, 3 Q&As); README "Push/fold" section with plots + query command; analysis/results.md rows with commands; external Nash chart comparison only if a source was actually accessed, else write "external comparison pending" | done when: files updated, every number traceable to a csv
-- [x] P10.7 | opus | VERIFY Phase 10: review payoffs and card-removal weights, rerun pushfold_solve + query tool, independently recompute exploitability for 2 stacks, spot-check equities vs exact enumeration, check ranges widen as stack shrinks, grep for invented chart numbers/overclaims; fix anything wrong; mark Phase 10 DONE in PROGRESS.md | done when: all checks pass and PROGRESS.md says Phase 10 DONE
+## Cut from the brief, or changed
+- **Inventory skew as usually meant** (shading quotes to shed risk) does not exist here: players are risk-neutral and V is paid at the end, so holding inventory costs nothing. What the two-round game does have is an *information* skew: a buy says V is probably high. E7c measures that and calls it that.
+- **CFR+ vs vanilla** kept. Linear CFR skipped: a third variant adds a curve, not an insight.
+
+## Weak spots in this plan and how I'll handle them
+1. **The oracle could share my misreading of a rule.** Kuhn has a published value, which anchors the method. For the other games the oracle is written from the stated rules in a different form (terminal lists, not a state machine).
+2. **LP equilibria are not unique.** Compare values and exploitability, never strategies.
+3. **"Informed taker" is ambiguous.** Three are defined: informed (best response knowing its own card), insider (also sees the hidden card, which our maker was not solved against), adaptive (starts ignorant, learns only from revealed outcomes).
+4. **The adaptive taker's result depends on match length.** Length is fixed before running and the learning curve is shown, not only the total.
+5. **Fair-value maker is a straw man if chosen badly.** It uses the nearest grid mid to its own E[V | card] and the same spread as our maker, so the only difference is what the quote reveals.
+6. **CFR+ strategies off the equilibrium path are arbitrary (AUDIT A9).** Any comparison that changes one side uses a best-responding opponent.
+7. **Timing is load-dependent.** Node counts are the headline cost; seconds are shown as context.
+8. **Slope fits can be cherry-picked by window.** Window fixed now: the last factor of 10 in iterations.
+9. **The published chart rounds to 0.1 BB and simplifies three hands.** Compare at whole stacks, use its footnotes for those hands, and report the EV at stake.
+10. **Ten 12k-board tables are noisier than the main 120k table.** Report their spread as is, and use their pooled average as one independent replicate of equal size.
+11. **Few-seed SEs are themselves noisy.** State n everywhere; claim a difference only when it is large against its SE.
+
+## Follow-ups (not in this run)
+Price-sensitive noise traders, risk aversion or inventory penalty, more than two quoting rounds, 6-max or ICM push/fold, abstraction for larger poker, a compiled solver.
