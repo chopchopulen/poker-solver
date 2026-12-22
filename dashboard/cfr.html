@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How CFR works</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+<header class="top"><h1>Learning a bluff from regret</h1>
+<p class="lede">Kuhn poker has three cards and one possible bet. Step through the solver one iteration at a time and watch it discover when to bluff.</p></header>
+<section style="padding-top:16px">
+  <p>Each player antes one chip and gets one card: jack, queen or king. Player 1 checks or bets one more chip. If there is a bet, the other player calls or folds. Highest card wins.</p>
+  <div class="controls">
+    <div class="slider" style="max-width:none"><label class="label" for="t">Iteration <output id="to"></output></label><input type="range" id="t" min="0" value="0"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="prev" type="button">Back</button><button id="next" type="button">Next</button><button id="play" type="button">Play</button><button id="reset" type="button">Start over</button></div>
+  </div>
+  <div class="legend-row"><span><i class="key" style="background:var(--amber)"></i>Bets or calls next iteration</span><span><i class="key" style="background:var(--blue)"></i>Bets or calls on average so far</span></div>
+  <div class="spots" id="spots"></div>
+</section>
+<section class="split">
+  <div>
+    <h2 id="wtitle"></h2>
+    <ol class="steps" id="work"></ol>
+  </div>
+  <div>
+    <h2>Is it there yet?</h2>
+    <p id="status" style="margin-top:12px"></p>
+    <figure><div class="plot short" id="prog"></div><figcaption>What a perfect opponent could win from the average strategy. Click or drag the slider to move the marker.</figcaption></figure>
+  </div>
+</section>
+<section>
+  <h2>Why the average, not the latest</h2>
+  <p>The next-iteration strategy keeps jumping around: once the opponent adjusts, yesterday's best action stops being best. The average settles. In two-player zero-sum games, if both players' average regret goes to zero, their average strategies form an equilibrium.</p>
+  <p>At equilibrium player 1 bets the jack, a pure bluff, up to a third of the time and bets the king exactly three times as often. Any bluffing rate in that range works, which is why the solver's exact resting point is not special. Player 2 always ends up bluffing the jack a third of the time and calling with the queen a third of the time.</p>
+</section>
+</main>
+<script src="vendor/plotly-cartesian.min.js"></script>
+<script src="data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/cfr.js"></script>
+</body>
+</html>

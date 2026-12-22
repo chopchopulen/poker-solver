@@ -89,3 +89,9 @@ With deck 6 and spread 4, an informed taker's estimate of V is never more than h
 
 **A15. The published chart gives 65o a single cutoff near 2.4 BB; we also shove it at roughly 5.6 to 7.1 BB. NOTED.**
 The value at stake there is about 0.0001 BB at 7 BB, well inside equity-table noise, so neither answer can be called wrong.
+
+**A16. The Kuhn trace stored the final regrets in every frame. FIXED. Real bug, mine, found before any commit of the dashboard.**
+`experiments/kuhn_trace.py` saved a reference to the solver's regret arrays instead of a copy, so iteration 1 showed the regrets of iteration 10,000. The strategies and exploitability were right; the regrets beside them were not. The dashboard check could not see it, because page and file agreed. `tests/test_results_consistency.py` now recomputes the next strategy from the regrets shown and checks iteration 1 against a calculation by hand; both failed before the fix.
+
+**A17. Rounding error from the linear program was reported as a value. FIXED.**
+Gains that are exactly zero in `results/mm_structure.json` were stored as numbers like -1e-16 and displayed as "-0.000". `experiments/mm_structure.py` now rounds gains to 12 decimals.

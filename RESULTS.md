@@ -46,7 +46,7 @@ Reference: HoldemResources.net heads-up Nash chart, no ante, https://www.holdemr
 - The most any differing decision is worth in our model is 0.017 BB.
 - A perfect opponent gains at most 0.0003 BB per hand against someone shoving by the chart, and 0.0003 against someone calling by it.
 
-**Where the range tightens as stacks get shorter.** On a 0.1 BB grid, some hands drop out of the shoving range and come back when the stack gets shorter still. Real ones, worth more than 0.02 BB somewhere in the gap: 43s, 53s, 63s and 65o. The chart's own footnotes list the first three. Every other flagged gap is worth less than 0.02 BB, so it is a near-tie rather than a feature. The full list is `tightening_hands` in the results file. Calling ranges show none.
+**Where the range tightens as stacks get shorter.** On a 0.1 BB grid, some hands drop out of the shoving range and come back when the stack gets shorter still. Real ones, worth more than 0.02 BB somewhere in the gap: 43s, 53s, 63s and 65o. The chart's own footnotes list the first three. The fourth has no second stretch in the chart, and ours is worth almost nothing (AUDIT A15). Every other flagged gap is worth at most 0.008 BB, so it is a near-tie rather than a feature. The full list is `tightening_hands` in the results file. Calling ranges show none.
 
 ## E4. Is the equity table accurate enough?
 `python -m experiments.pushfold_noise` → `results/pushfold_noise.json`
@@ -86,9 +86,9 @@ A maker who quotes the grid price nearest its own fair value, at the same spread
 ## E7. Why the maker quotes the way it does
 `python -m experiments.mm_structure` → `results/mm_structure.json`. Exact, no sampling.
 
-- **Spread.** Across 18 combinations of taker information and spread cap (1 to 16), having narrower spreads available is worth nothing: largest gain 1e-16. Noise traders here trade at any price, so a wider spread only helps.
+- **Spread.** Across 18 combinations of taker information and spread cap (1 to 16), having narrower spreads available is worth nothing: largest gain 0.000. Noise traders here trade at any price, so a wider spread only helps.
 - **Hiding information.** Worst-case value per round with 25% noise flow: optimal -0.0161, ours -0.0162, the same quote for every card -0.0333, fair-value quoting -0.1229. A quote that tracks the maker's card tells the taker what the card is.
-- **Reacting to the first fill** (two rounds). In the repo's original setting it is worth -0: informed takers never have an edge there, so a fill carries no information. With the ten-card deck and spread 4 it is worth 0.349 per game, taking the maker from -0.032 to +0.317.
+- **Reacting to the first fill** (two rounds). In the repo's original setting it is worth 0: informed takers never have an edge there, so a fill carries no information. With the ten-card deck and spread 4 it is worth 0.349 per game, taking the maker from -0.032 to +0.317.
 
 ## E9. Exploiting weak opponents, and the exposure it creates
 `python -m experiments.leduc_agents` → `results/leduc_agents.json`. Leduc, 10 seeds, 4,000 hands each, mbb per hand.

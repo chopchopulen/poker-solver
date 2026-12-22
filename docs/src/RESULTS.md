@@ -45,7 +45,7 @@ Reference: HoldemResources.net heads-up Nash chart, no ante, https://www.holdemr
 - The most any differing decision is worth in our model is {{pushfold_ranges/summary/max_edge_of_disagreement|.3f}} BB.
 - A perfect opponent gains at most {{pushfold_ranges/summary/max_chart_shove_loss|.4f}} BB per hand against someone shoving by the chart, and {{pushfold_ranges/summary/max_chart_call_loss|.4f}} against someone calling by it.
 
-**Where the range tightens as stacks get shorter.** On a 0.1 BB grid, some hands drop out of the shoving range and come back when the stack gets shorter still. Real ones, worth more than 0.02 BB somewhere in the gap: 43s, 53s, 63s and 65o. The chart's own footnotes list the first three. Every other flagged gap is worth less than 0.02 BB, so it is a near-tie rather than a feature. The full list is `tightening_hands` in the results file. Calling ranges show none.
+**Where the range tightens as stacks get shorter.** On a 0.1 BB grid, some hands drop out of the shoving range and come back when the stack gets shorter still. Real ones, worth more than {{pushfold_ranges/real_gap_bb|.2f}} BB somewhere in the gap: {{pushfold_ranges/gap_hands/0/hand|s}}, {{pushfold_ranges/gap_hands/1/hand|s}}, {{pushfold_ranges/gap_hands/2/hand|s}} and {{pushfold_ranges/gap_hands/3/hand|s}}. The chart's own footnotes list the first three. The fourth has no second stretch in the chart, and ours is worth almost nothing (AUDIT A15). Every other flagged gap is worth at most {{pushfold_ranges/largest_other_gap_bb|.3f}} BB, so it is a near-tie rather than a feature. The full list is `tightening_hands` in the results file. Calling ranges show none.
 
 ## E4. Is the equity table accurate enough?
 `python -m experiments.pushfold_noise` → `results/pushfold_noise.json`
@@ -85,7 +85,7 @@ A maker who quotes the grid price nearest its own fair value, at the same spread
 ## E7. Why the maker quotes the way it does
 `python -m experiments.mm_structure` → `results/mm_structure.json`. Exact, no sampling.
 
-- **Spread.** Across 18 combinations of taker information and spread cap (1 to 16), having narrower spreads available is worth nothing: largest gain {{mm_structure/max_gain_from_narrower|.0e}}. Noise traders here trade at any price, so a wider spread only helps.
+- **Spread.** Across {{mm_structure/spread_cases|d}} combinations of taker information and spread cap (1 to 16), having narrower spreads available is worth nothing: largest gain {{mm_structure/max_gain_from_narrower|.3f}}. Noise traders here trade at any price, so a wider spread only helps.
 - **Hiding information.** Worst-case value per round with 25% noise flow: optimal {{mm_structure/signalling/game_value|.4f}}, ours {{mm_structure/signalling/equilibrium/worst_case_ev|.4f}}, the same quote for every card {{mm_structure/signalling/same_quote/worst_case_ev|.4f}}, fair-value quoting {{mm_structure/signalling/fair_value/worst_case_ev|.4f}}. A quote that tracks the maker's card tells the taker what the card is.
 - **Reacting to the first fill** (two rounds). In the repo's original setting it is worth {{mm_structure/second_quote/values/0/gain|.0f}}: informed takers never have an edge there, so a fill carries no information. With the ten-card deck and spread 4 it is worth {{mm_structure/second_quote/values/3/gain|.3f}} per game, taking the maker from {{mm_structure/second_quote/values/3/value_without_update|+.3f}} to {{mm_structure/second_quote/values/3/value_with_update|+.3f}}.
 

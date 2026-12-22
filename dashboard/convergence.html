@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convergence curves</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+<header class="top"><h1>How fast each solver closes in</h1>
+<p class="lede">Exploitability is how much a perfect opponent could win from the strategy. Straight lines on these axes mean it shrinks as a power of the work done.</p></header>
+<section style="padding-top:20px">
+  <div class="controls" id="ctl"></div>
+  <figure><div class="plot tall" id="curve"></div><figcaption id="note"></figcaption></figure>
+  <details><summary>Show the numbers</summary><div id="tab"></div></details>
+</section>
+<section>
+  <h2>Count work, not iterations</h2>
+  <p>A CFR+ iteration walks the game tree twice, a plain CFR iteration once, and a sampled one (MCCFR) touches only a few branches. Nodes visited compares them fairly and does not depend on how busy the computer was.</p>
+  <p class="soft">Work needed to bring Kuhn poker's exploitability under a target for the first time:</p>
+  <div id="targets"></div>
+</section>
+<section>
+  <h2>Reading the slopes</h2>
+  <p>Theory guarantees that plain CFR shrinks at least as fast as one over the square root of the iterations, a slope of −0.5. That is close to what plain CFR and MCCFR show on the poker games. CFR+ carries the same guarantee but does much better on every game except Kuhn, where its curve wobbles and the last stretch happens to be flat.</p>
+</section>
+</main>
+<script src="vendor/plotly-cartesian.min.js"></script>
+<script src="data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/convergence.js"></script>
+</body>
+</html>

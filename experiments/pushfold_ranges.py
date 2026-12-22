@@ -13,6 +13,7 @@ from solvers import pushfold as pf
 GRID = [round(1 + 0.1 * i, 1) for i in range(191)]  # 1.0 .. 20.0, the chart's own resolution
 COMPARE = range(5, 21)
 TOP = 20.0
+REAL_GAP = 0.02  # BB. Smaller than this is a near-tie that equity-table noise can flip
 
 
 def table():
@@ -44,6 +45,17 @@ def gaps(grid, flags):
             out.append((grid[start], grid[i - 1]))
             start = None
     return out
+
+
+def stretches(grid, flags):
+    """Runs of stacks at which a hand is played."""
+    out = []
+    for i, f in enumerate(flags):
+        if f and (i == 0 or not flags[i - 1]):
+            out.append([grid[i], grid[i]])
+        elif f:
+            out[-1][1] = grid[i]
+    return [tuple(r) for r in out]
 
 
 def reference():
@@ -100,6 +112,13 @@ def main():
                 worst = max(abs(edges(eq, w, g, *sol[g][:2])[col][i]) for g in GRID if lo <= g <= hi)
                 tighten.append({"action": a, "hand": h, "from_bb": lo, "to_bb": hi, "max_edge_bb": worst,
                                 "chart_has_gap": len(ref[a, h]) > 1})
+    # The hands whose gap is worth more than a rounding error: where each is shoved, by us and by the chart
+    gap_hands = []
+    for h in sorted({t["hand"] for t in tighten if t["max_edge_bb"] > REAL_GAP}):
+        i = labels.index(h)
+        gap_hands.append({"hand": h, "ours": stretches(GRID, [sol[g][0][i] >= 0.5 for g in GRID]),
+                          "chart": [(max(1.0, lo), min(TOP, hi)) for lo, hi in ref["shove", h]],
+                          "max_edge_bb": max(t["max_edge_bb"] for t in tighten if t["hand"] == h)})
     pct = {a: [100 * pw @ sol[g][k] for g in GRID] for k, a in enumerate(("shove", "call"))}
     totals = [{"action": a, "stack": GRID[i], "drop_pct_points": v[i + 1] - v[i]}
               for a, v in pct.items() for i in range(len(GRID) - 1) if v[i] < v[i + 1] - 1e-6]
@@ -119,7 +138,9 @@ def main():
                       "threshold_max_gap": max(abs(t["ours"] - t["chart"]) for t in below),
                       "max_exploitability": max(v[2] for v in sol.values())},
           "compare": compare, "disagreements": disagreements, "thresholds": thresholds,
-          "tightening_hands": tighten, "tightening_totals": totals,
+          "tightening_hands": tighten, "gap_hands": gap_hands, "real_gap_bb": REAL_GAP,
+          "largest_other_gap_bb": max(t["max_edge_bb"] for t in tighten if t["max_edge_bb"] <= REAL_GAP
+                                      and t["hand"] not in {g["hand"] for g in gap_hands}), "tightening_totals": totals,
           "curve": {"stack": GRID, **pct}}, digits=6)
 
 

@@ -60,3 +60,9 @@ def test_adaptive_taker_learns_what_a_quote_reveals():
     n = 200
     d = adaptive_sides(np.full(n, 11), np.full(n, 5), np.full(n, 25))
     assert d[0] == 0 and (d[-50:] == 1).all()
+
+
+def test_played_stretches():
+    from experiments.pushfold_ranges import stretches
+    assert stretches([1, 2, 3, 4, 5], [1, 1, 0, 1, 0]) == [(1, 2), (4, 4)]
+    assert stretches([1, 2], [0, 0]) == []
