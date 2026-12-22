@@ -1,9 +1,9 @@
 # Report on the unattended run
 
-Numbers are filled in from `results/*.json` by `python -m scripts.build_docs`. Work is on branch `dashboard`; nothing was pushed.
+Numbers are filled in from `results/*.json` by `python -m scripts.build_docs`. Work is on branch `dashboard`; nothing was pushed during the run. The owner asked for the push to GitHub afterwards.
 
 ## Open the dashboard
-Double-click `dashboard/index.html`. It needs no server and no network. For GitHub Pages, serve the `dashboard/` folder.
+Double-click `dashboard/index.html`. It needs no server and no network. To serve it instead, run `python -m http.server 8791 --bind 127.0.0.1 --directory dashboard` and open http://127.0.0.1:8791/. For GitHub Pages, serve the `dashboard/` folder.
 
 ## What changed
 | Phase | Result |
@@ -53,7 +53,7 @@ The full list, including things left alone on purpose, is in `AUDIT.md`.
 
 ## Decisions made for you
 All are in `DECISIONS.md`. The ones worth a look:
-- **The published chart.** I store only the cutoff numbers from HoldemResources.net, with attribution. I found no reuse terms for the table. Check this before you make the repo public.
+- **The published chart.** I store only the cutoff numbers from HoldemResources.net, with attribution. I found no reuse terms for the table. The GitHub repo is already public, so pushing publishes these cutoffs; check the terms, and remove the table if they do not allow it.
 - SciPy and pytest-xdist were added to `.venv` and `requirements.txt`.
 - The old hand-written notes in `analysis/` stay as history. Their numbers mostly come from single seeds.
 
