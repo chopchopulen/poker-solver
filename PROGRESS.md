@@ -2,7 +2,7 @@
 If context resets: read this section, then PLAN.md, AUDIT.md and DECISIONS.md, and continue at "Next".
 
 - **Done:** Phase 0 (AUDIT.md), Phase 1 (PLAN.md), Phase 2 (`oracle/`, ground-truth tests, bug A1 fixed), Phase 3 (`experiments/` -> `results/*.json` -> RESULTS.md), Phase 4 (`dashboard/`, six pages; bugs A16 and A17 found and fixed), Phase 5 (headless checks, EXPLAIN.md, INTERVIEW_QA.md, REPORT.md, code review; bugs A18 and A19 found and fixed). 196 tests pass: `pytest -q -n 6`. Dashboard check: 0 problems over 2,052 numbers and 332 chart traces: `python -m tests.check_dashboard` (needs Chrome and `npm install` in `tests/browser`).
-- **Pushed:** branch `dashboard`, at the owner's request (D7). Not merged into `main`.
+- **Pushed:** branch `dashboard`, at the owner's request (D7), then merged into `main` by fast-forward (D8).
 - **Next:** nothing left in PROMPT.md. Follow-ups are listed in REPORT.md.
 - **Open issues:** A10 (old hand-written docs kept as history); reuse terms of the HoldemResources table are unconfirmed (D6).
 
