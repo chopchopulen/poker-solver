@@ -116,7 +116,7 @@ Game: deck 10, mids (8,11,14,17,20), spreads (1,2,4), taker_sees 1, noise_prob 0
 | MM EV vs informed flow, taker_sees 0/1/2 | -0.000 / -0.466 / -1.211 | analysis/mm_game_info.csv | `python scripts/mm_info.py --iters 1000` |
 | MM EV vs noise flow (all configs) | +1.333 | analysis/mm_game_info.csv | `python scripts/mm_info.py --iters 1000` |
 | Max exploitability over the 6 info configs | 1.67e-04 | analysis/mm_game_info.csv | `python scripts/mm_info.py --iters 1000` |
-| 2-round (deck 6): round-2 mid after buy vs sell, MM card 5 | 11.67 vs 10.67 | analysis/mm_game_2round.csv | `python scripts/mm_2round.py` |
+| 2-round (deck 6): round-2 mid after buy vs sell, MM card 5 | 12.72 vs 9.93 (corrected 2026-12-21, AUDIT A1; the gap is not evidence of learning, A13) | analysis/mm_game_2round.csv | `python scripts/mm_2round.py` |
 | 2-round exploitability, 1000 iters | 9.61e-05 | `python scripts/mm_2round.py` output (P9.6 log) | `python scripts/mm_2round.py` |
 
 ## HU push/fold (Phase 10)

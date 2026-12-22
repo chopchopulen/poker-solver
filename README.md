@@ -10,13 +10,25 @@ All results are verified against known values (e.g. Kuhn poker game value = -1/1
 
 **Status:** Complete. All phases (1–10) done (solvers, evaluation, bots, adaptive agent, terminal play, writeup: [analysis/writeup.md](analysis/writeup.md); market-making game; HU push/fold). See [PROGRESS.md](PROGRESS.md).
 
+<!-- RUN2_START -->
+## Dashboard and verified results
+Open `dashboard/index.html` by double-clicking it. It works offline. Every number on it comes from `results/*.json`.
+
+- **Right answers.** CFR+ matches an independently written linear program on every game: Leduc -0.08560 against -0.08561 exact.
+- **Matches a published chart.** 99.6% of 5,408 push/fold decisions from 5 to 20 BB agree with the HoldemResources Nash chart, and the rest are near-ties worth at most 0.017 BB.
+- **Market making, explained.** The maker always quotes the widest spread because noise traders in this game ignore price. Quoting fair value gives away its card and costs 0.107 per round in the worst case.
+- **Exploiting has a price.** The adaptive Leduc agent wins 1278 ± 11 mbb per hand from a calling station, but its policy can then be beaten for 2782 ± 8.
+
+Details: [RESULTS.md](RESULTS.md), [EXPLAIN.md](EXPLAIN.md), [INTERVIEW_QA.md](INTERVIEW_QA.md), [AUDIT.md](AUDIT.md). Reproduce everything with `python -m experiments.run_all` (about ten minutes).
+<!-- RUN2_END -->
+
 ## Quickstart
 Tested on Python 3.14.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-pytest -q                          # full test suite (124 tests, about 55 s)
+pytest -q                          # full test suite; add -n 6 to run files in parallel
 python scripts/run_kuhn_cfr.py     # vanilla CFR on Kuhn, 100k iters -> analysis/kuhn_cfr.csv
 python -m play.cli --game kuhn --seed 1 --hands 5   # play the bot in the terminal
 ```
@@ -81,7 +93,7 @@ Kuhn exploitability vs iterations (log-log), vanilla CFR and CFR+.
 Leduc exploitability (mbb/hand) vs wall-clock time (log scale): vanilla CFR, CFR+, external-sampling MCCFR.
 
 ## Market-making game
-Zero-sum card game: MM quotes (mid, spread) knowing one card; taker (informed or, w.p. 0.25, noise) buys/sells/passes; value = sum of 3 cards. Solved with CFR+ (exploitability 3.85e-05 at 2000 iters). Noise traders are needed: against an informed-only zero-sum taker the MM's EV is at most 0, so it would quote as wide as possible. Observed: MM always quotes the widest spread (4), so spread did not widen with taker information; MM loses more to informed flow as `taker_sees` rises (EV vs informed 0 / -0.466 / -1.211) and earns +1.333 vs noise. Mids only weakly track E[V | card] on this coarse grid (max deviation 3.22). Numbers and commands: [analysis/results.md](analysis/results.md); notes in [LEARNING.md](LEARNING.md).
+Zero-sum card game: MM quotes (mid, spread) knowing one card; taker (informed or, w.p. 0.25, noise) buys/sells/passes; value = sum of 3 cards. Solved with CFR+ (exploitability 3.85e-05 at 2000 iters). Noise traders are needed: against an informed-only zero-sum taker the MM's EV is at most 0, so it would quote as wide as possible. MM always quotes the widest spread (4): noise traders trade at any price, so widening can only help it (shown exactly in [RESULTS.md](RESULTS.md), E7); MM loses more to informed flow as `taker_sees` rises (EV vs informed 0 / -0.466 / -1.211) and earns +1.333 vs noise. Mids only weakly track E[V | card] on this coarse grid (max deviation 3.22). Numbers and commands: [analysis/results.md](analysis/results.md); notes in [LEARNING.md](LEARNING.md).
 
 ![MM quotes](analysis/mm_game_quotes.png)
 

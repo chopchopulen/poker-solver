@@ -1,9 +1,9 @@
 # Progress: dashboard run (started 2026-12-21)
 If context resets: read this section, then PLAN.md, AUDIT.md and DECISIONS.md, and continue at "Next".
 
-- **Done:** Phase 0 (inventory, AUDIT.md). Baseline 124 tests pass; verify scripts pass.
-- **Next:** Phase 1 (PLAN.md).
-- **Open issues:** see OPEN entries in AUDIT.md.
+- **Done:** Phase 0 (AUDIT.md), Phase 1 (PLAN.md), Phase 2 (`oracle/`, ground-truth tests, bug A1 fixed), Phase 3 (`experiments/` -> `results/*.json` -> RESULTS.md). 185 tests pass: `pytest -q -n 6`.
+- **Next:** Phase 4 dashboard (`dashboard/`), then Phase 5 (headless checks, EXPLAIN.md, INTERVIEW_QA.md, REPORT.md; sources in `docs/src/`, built by `python -m scripts.build_docs`).
+- **Open issues:** A10 (old hand-written docs kept as history).
 
 ---
 

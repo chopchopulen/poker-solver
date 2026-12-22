@@ -1,5 +1,6 @@
 """2-round market-making: MM requotes after seeing taker's round-1 action.
-Writes analysis/mm_game_2round.csv: round-1 avg mid vs round-2 avg mid after buy/sell/pass.
+Writes analysis/mm_game_2round.csv: round-1 avg mid vs round-2 avg mid after buy/sell/pass, averaged over
+round-1 quotes in proportion to how often each one is made and then followed by that action.
 Usage: python scripts/mm_2round.py [--deck 6] [--iters 1000] [--noise 0.25] [--taker-sees 1]"""
 import argparse
 import csv
@@ -21,6 +22,26 @@ def quote_stats(d, cfg):
     return mid, spr
 
 
+def fill_prob(avg, cfg, card, q, act):
+    """P(taker does `act` | maker holds `card` and quotes q), noise flow included."""
+    others = [c for c in range(1, cfg.deck_size + 1) if c != card]
+    see, total, n = cfg.taker_sees, 0.0, 0
+    for t in others:
+        for h in others:
+            if h != t:
+                key = f"T{t if see >= 1 else '?'}|{h if see >= 2 else '?'}|q{q}"
+                total, n = total + avg[key][act], n + 1
+    return cfg.noise_prob / 3 + (1 - cfg.noise_prob) * total / n
+
+
+def round2_after(avg, cfg, card, act):
+    """(expected mid, expected spread) of the second quote given the maker's card and the first action."""
+    w = {q: p * fill_prob(avg, cfg, card, q, act) for q, p in avg[f"M{card}"].items() if p > 0}
+    stats = {q: quote_stats(avg[f"M{card}|q{q}|{act}"], cfg) for q in w}
+    tot = sum(w.values())
+    return tuple(sum(w[q] * stats[q][i] for q in w) / tot for i in (0, 1))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--deck", type=int, default=6)
@@ -36,11 +57,8 @@ if __name__ == "__main__":
         r1 = quote_stats(avg[f"M{card}"], cfg)
         row = {"mm_card": card, "r1_mid": round(r1[0], 4), "r1_spread": round(r1[1], 4)}
         for act, name in (("b", "buy"), ("s", "sell"), ("p", "pass")):
-            # unweighted mean over round-1 quotes (the infosets differ by q1)
-            qs = [quote_stats(d, cfg) for k, d in avg.items()
-                  if k.startswith(f"M{card}|q") and k.endswith(f"|{act}")]
-            row[f"r2_mid_{name}"] = round(sum(m for m, _ in qs) / len(qs), 4)
-            row[f"r2_spread_{name}"] = round(sum(s for _, s in qs) / len(qs), 4)
+            mid, spread = round2_after(avg, cfg, card, act)
+            row[f"r2_mid_{name}"], row[f"r2_spread_{name}"] = round(mid, 4), round(spread, 4)
         out.append(row)
     os.makedirs("analysis", exist_ok=True)
     with open("analysis/mm_game_2round.csv", "w", newline="") as f:

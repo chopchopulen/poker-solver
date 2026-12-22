@@ -104,7 +104,7 @@ $$w_h(x)\propto\sum_o \frac{n_{h,o}}{n_h}\,P(x,\text{board}\mid o)\,\pi_{\text{o
 
 **Safe exploitation.** Let $\beta$ = best response to $\hat\sigma$. Play
 $$\sigma=(1-w)\,\sigma^*+w\,\beta,\qquad w=\min\left(\text{cap},\frac{n}{n+K}\right)$$
-$w$ grows with evidence $n$ and is capped. Both cap 1.0 (-0.8±27.2 mbb/hand vs equilibrium) and cap 0.2 (+6.8±24.4) are safe vs equilibrium, and both beat equilibrium's winnings vs all four bots (`analysis/adaptive_matches.csv`). The cap still matters for model error, e.g. against an opponent that changes its strategy. Trade-off: higher $w$ = more profit vs weak bots, more loss vs a strong opponent.
+$w$ grows with evidence $n$ and is capped. Both cap 1.0 (-0.8±27.2 mbb/hand vs equilibrium) and cap 0.2 (+6.8±24.4) break even against equilibrium (*corrected 2026-12-21:* this was called "safe", but the policy it ends with is highly exploitable by an opponent who knows it; see `RESULTS.md`, E9), and both beat equilibrium's winnings vs all four bots (`analysis/adaptive_matches.csv`). The cap still matters for model error, e.g. against an opponent that changes its strategy. Trade-off: higher $w$ = more profit vs weak bots, more loss vs a strong opponent.
 
 **Q&A**
 1. *Why center the prior on equilibrium?* With little data the agent should not overreact; it plays equilibrium (unexploitable) and only deviates as evidence accumulates.
@@ -137,7 +137,7 @@ A buy is evidence of a high taker card, so ask $>\mathbb{E}[V]$; a sell gives bi
 **Q&A**
 1. *Why do you need noise traders?* Without them every trade is against an informed counterparty, so the MM's best quote is to not trade. Noise flow is the revenue that pays for adverse selection.
 2. *What is adverse selection here?* Conditioning on "taker bought" shifts the posterior of $V$ up. An MM quoting $\mathbb{E}[V]$ loses on buys and sells to informed flow; widening the spread or shading the mid after a trade compensates.
-3. *Your spread did not widen with taker information. Why?* The grid max (4) already gives the best EV in all configs, so the MM is at the ceiling; the effect shows up in trade rate (0.18 -> 0.51 -> 0.63) and MM EV vs informed flow instead. A wider grid would be needed to test the prediction.
+3. *Your spread did not widen with taker information. Why?* The grid max (4) already gives the best EV in all configs, so the MM is at the ceiling; the effect shows up in trade rate (0.18 -> 0.51 -> 0.63) and MM EV vs informed flow instead. *Corrected 2026-12-21:* a wider grid does not change this. Noise traders in this game trade at any price, so at a fixed mid a wider spread always helps the maker. An interior spread needs price-sensitive noise flow. See `RESULTS.md`, E7.
 
 ## Phase 10: HU no-limit push/fold
 
