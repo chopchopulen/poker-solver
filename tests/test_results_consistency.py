@@ -50,3 +50,27 @@ def test_no_solver_claims_negative_exploitability():
     for game in ("kuhn", "leduc", "mm"):
         for run in load("convergence")[game].values():
             assert min(run["expl"]) > 0
+
+
+@pytest.mark.parametrize("name", ["kuhn", "leduc", "mm"])
+def test_one_cfr_iteration_costs_one_visit_per_tree_node(name):
+    from experiments.convergence import GAMES
+    g = GAMES[name]()
+
+    def size(s):  # the tree's size, counted by a plain walk with no solver and no counter
+        if g.is_terminal(s):
+            return 1
+        moves = [o for o, _ in g.chance_outcomes(s)] if g.is_chance(s) else g.legal_actions(s)
+        return 1 + sum(size(g.next_state(s, m)) for m in moves)
+    assert load("convergence")[name]["cfr"]["nodes"][0] == size(g.initial_state())
+
+
+def test_dashboard_rounds_like_python():
+    import re
+    import subprocess
+    src = open("dashboard/js/common.js").read()
+    fixed = re.search(r"function fixed\(.*?\n\}", src, re.S).group(0)
+    xs = [(12.5, 0), (13.5, 0), (31.25, 1), (0.125, 2), (0.375, 2), (2.665, 2), (1.005, 2), (0.045, 2), (2.675, 2), (0, 2)]
+    js = fixed + f";console.log(JSON.stringify({json.dumps(xs)}.map(([x, d]) => fixed(x, d))))"
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert out == [f"{x:.{d}f}" for x, d in xs]

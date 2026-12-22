@@ -31,6 +31,12 @@ def counted(cls):
         def is_terminal(self, state):  # every solver calls this exactly once per node it visits
             self.nodes += 1
             return super().is_terminal(state)
+
+        def is_chance(self, state):  # the market-making game asks is_terminal again in here; that is not a new node
+            n = self.nodes
+            out = super().is_chance(state)
+            self.nodes = n
+            return out
     return Counted()
 
 

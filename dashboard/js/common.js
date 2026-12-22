@@ -23,8 +23,10 @@ function lookup(path) {
 
 /* toFixed, but exact ties go to the even digit, as Python does: otherwise 12.5 reads 13 here and 12 in RESULTS.md */
 function fixed(x, digits) {
-  const k = 10 ** digits, n = x * k, low = Math.floor(n);
-  return n - low === 0.5 && low % 2 === 0 ? (low / k).toFixed(digits) : x.toFixed(digits);
+  const up = x.toFixed(digits), cut = x.toFixed(60).split(".");  // enough decimals to tell a true tie from 2.665
+  if (!/^50*$/.test(cut[1].slice(digits))) return up;
+  const low = digits ? `${cut[0]}.${cut[1].slice(0, digits)}` : cut[0];
+  return Number(low.at(-1)) % 2 === 0 ? low : up;
 }
 
 /* Python-style formats: .2f .1e d ,d with optional +; prefixes "x100 " (scale) and "pm " (mean ± standard error) */

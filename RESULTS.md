@@ -29,8 +29,8 @@ Push/fold, 1 to 20 BB: largest gap between CFR+ and the LP is 6.1e-07 BB; larges
 | Leduc | CFR | 3,000 | 2.84e+07 | 2.2e-02 | -0.59 |
 | Leduc | CFR+ | 1,500 | 2.84e+07 | 1.2e-04 | -1.78 |
 | Leduc | MCCFR, 10 seeds | 300,000 | 1.28e+07 | 2.4e-02 ± 1.1e-03 | -0.53 ± 0.03 |
-| Market making | CFR | 1,000 | 1.12e+08 | 4.1e-03 | -0.97 |
-| Market making | CFR+ | 500 | 1.12e+08 | 6.0e-04 | -1.84 |
+| Market making | CFR | 1,000 | 8.86e+07 | 4.1e-03 | -0.97 |
+| Market making | CFR+ | 500 | 8.86e+07 | 6.0e-04 | -1.84 |
 | Push/fold 10 BB | CFR+ | 3,000 | n/a (matrix game) | 3.1e-07 | -1.62 |
 
 Kuhn, first time exploitability drops below 0.001: CFR takes 43,080 iterations and CFR+ takes 130. That is 331 times fewer iterations but 166 times less work, because one CFR+ iteration walks the tree twice. The ratio depends heavily on the target: at 0.01 it is 9 times less work.

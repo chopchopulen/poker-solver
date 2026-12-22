@@ -95,3 +95,9 @@ The value at stake there is about 0.0001 BB at 7 BB, well inside equity-table no
 
 **A17. Rounding error from the linear program was reported as a value. FIXED.**
 Gains that are exactly zero in `results/mm_structure.json` were stored as numbers like -1e-16 and displayed as "-0.000". `experiments/mm_structure.py` now rounds gains to 12 decimals.
+
+**A18. Market-making node counts were about 27% too high. FIXED. Mine, found in code review.**
+`experiments/convergence.py` counts nodes by counting calls to `is_terminal`, and the market-making game calls that a second time inside `is_chance`. Counts for that game in `results/convergence.json` were 112,322 per CFR iteration for a tree of 88,561 nodes. Kuhn and Leduc were right, CFR and CFR+ were inflated equally, and no headline number used the wrong counts. `tests/test_results_consistency.py` now compares the count with a plain walk over each tree.
+
+**A19. The dashboard could round differently from Python. FIXED. Found in code review.**
+The tie rule treated 2.665 as an exact tie, which it is not in binary. No displayed number was affected. The same test file now compares the two on true and false ties.

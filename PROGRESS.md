@@ -1,8 +1,8 @@
 # Progress: dashboard run (started 2026-12-21)
 If context resets: read this section, then PLAN.md, AUDIT.md and DECISIONS.md, and continue at "Next".
 
-- **Done:** Phase 0 (AUDIT.md), Phase 1 (PLAN.md), Phase 2 (`oracle/`, ground-truth tests, bug A1 fixed), Phase 3 (`experiments/` -> `results/*.json` -> RESULTS.md), Phase 4 (`dashboard/`, six pages; bugs A16 and A17 found and fixed). 192 tests pass: `pytest -q -n 6`. Dashboard check: 0 problems over 2,052 numbers and 332 chart traces: `python -m tests.check_dashboard` (needs Chrome and `npm install` in `tests/browser`).
-- **Next:** Phase 5: EXPLAIN.md, INTERVIEW_QA.md, REPORT.md (sources in `docs/src/`, built by `python -m scripts.build_docs`), review, final checks.
+- **Done:** Phase 0 (AUDIT.md), Phase 1 (PLAN.md), Phase 2 (`oracle/`, ground-truth tests, bug A1 fixed), Phase 3 (`experiments/` -> `results/*.json` -> RESULTS.md), Phase 4 (`dashboard/`, six pages; bugs A16 and A17 found and fixed), Phase 5 (headless checks, EXPLAIN.md, INTERVIEW_QA.md, REPORT.md, code review; bugs A18 and A19 found and fixed). 196 tests pass: `pytest -q -n 6`. Dashboard check: 0 problems over 2,052 numbers and 332 chart traces: `python -m tests.check_dashboard` (needs Chrome and `npm install` in `tests/browser`).
+- **Next:** nothing left in PROMPT.md. Follow-ups are listed in REPORT.md.
 - **Open issues:** A10 (old hand-written docs kept as history).
 
 ---
