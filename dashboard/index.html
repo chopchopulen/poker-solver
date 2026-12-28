@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poker solver: overview</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+<header class="top split">
+  <div>
+    <h1>Small games, solved and then checked</h1>
+    <p class="lede">Equilibrium solvers for three poker games and a market-making game. Each answer is compared with an exact one computed a different way.</p>
+    <p class="soft">The grid is one of them: heads-up poker with short stacks, where the small blind either goes all in or folds. Ivory hands go all in. Drag the slider to see the range widen as stacks get shorter.</p>
+    <p><a href="ranges.html">Explore the ranges</a></p>
+  </div>
+  <div>
+    <div class="grid13" id="hero" role="img" aria-label="Hands the small blind shoves at the chosen stack"></div>
+    <div class="controls"><div class="slider"><label class="label" for="hs">Stack in big blinds <output id="hso"></output></label>
+      <input type="range" id="hs" min="1" max="20" value="10"></div></div>
+    <p class="small soft">Shoves <span id="hpct"></span>% of hands.</p>
+  </div>
+</header>
+
+<section>
+  <h2>What came out of it</h2>
+  <ul class="findings">
+    <li><h3><a href="ranges.html">The ranges match a published chart</a></h3>
+      <p>From 5 to 20 big blinds, <span data-num="pushfold_ranges/summary/agree_pct|.1f"></span>% of <span data-num="pushfold_ranges/summary/decisions|,d"></span> decisions agree with the HoldemResources chart. The rest are near-ties, worth at most <span data-num="pushfold_ranges/summary/max_edge_of_disagreement|.3f"></span> big blinds.</p></li>
+    <li><h3><a href="market.html">Quoting fair value gives your card away</a></h3>
+      <p>A market maker who quotes around what they believe tells informed traders what they know. In the worst case that costs <span data-num="mm_structure/signalling/fair_value/loss_vs_game_value|.3f"></span> per round. The solver learns to show nearly the same quote whatever it holds, and gives up <span data-num="mm_structure/signalling/equilibrium/loss_vs_game_value|.5f"></span>.</p></li>
+    <li><h3><a href="exploit.html">Exploiting someone exposes you</a></h3>
+      <p>An agent that adapts to a player who always calls wins <span data-num="leduc_agents/adaptive/1.0/always_call/mbb|pm .0f"></span> thousandths of a big blind per hand, about twice what equilibrium play wins. An opponent who knew its new strategy could then take <span data-num="leduc_agents/adaptive/1.0/always_call/exploitability|pm .0f"></span>.</p></li>
+    <li><h3><a href="convergence.html">A small change to CFR saves most of the work</a></h3>
+      <p>On Kuhn poker, CFR+ gets exploitability under 0.001 with <span data-num="convergence/kuhn_targets/0.001/node_ratio|.0f"></span> times less computation than plain CFR. At a looser target of 0.01 the saving is only <span data-num="convergence/kuhn_targets/0.01/node_ratio|.0f"></span> times.</p></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Solver against exact answer</h2>
+  <p class="soft">The exact value comes from a linear program that shares no code with the solvers, not even the game rules. Exploitability is what a perfect opponent could win per hand; zero means equilibrium.</p>
+  <div id="truth"></div>
+  <p class="small soft" style="margin-top:14px">Push/fold uses big blinds, the market-making game uses points of asset value, and the others use chips. The push/fold program shares one input with the solver, the simulated table of hand-against-hand equities. Kuhn poker's value is also known on paper: −1/18.</p>
+</section>
+
+<section>
+  <h2>What this does not show</h2>
+  <p>These are small games. Nothing here plays full no-limit hold'em, and the push/fold ranges only answer the all-in-or-fold question. The market-making game has risk-neutral players and noise traders who ignore price, so its spreads say nothing about real ones.</p>
+</section>
+</main>
+<script src="vendor/plotly-cartesian.min.js"></script>
+<script src="data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/index.js"></script>
+</body>
+</html>

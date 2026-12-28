@@ -1,0 +1,6 @@
+numpy
+pytest
+matplotlib
+treys
+scipy
+pytest-xdist

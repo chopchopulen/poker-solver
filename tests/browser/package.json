@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Headless checks for dashboard/. Uses the installed Chrome.",
+  "dependencies": {"playwright-core": "1.66.1"}
+}

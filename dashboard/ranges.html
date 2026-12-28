@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Push/fold range explorer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+<header class="top"><h1>All in or fold, hand by hand</h1>
+<p class="lede">Two players, blinds of a half and one. The small blind shoves or folds; the big blind calls or folds. Pick a stack and a hand.</p></header>
+<section style="padding-top:12px">
+  <div class="controls" id="ctl"></div>
+  <div class="split wide-left">
+    <div>
+      <div class="grid13" id="grid" role="group" aria-label="Starting hands, suited above the diagonal, offsuit below"></div>
+      <div class="legend-row" id="key"></div>
+    </div>
+    <div>
+      <h2 id="hname"></h2>
+      <div id="hdetail"></div>
+      <h3 style="margin-top:28px">Differences from the published chart</h3>
+      <div id="diffs"></div>
+    </div>
+  </div>
+</section>
+<section>
+  <h2>How wide, at every stack</h2>
+  <figure><div class="plot" id="width"></div><figcaption>Dots are the published chart at whole stacks. Reference: <a href="https://www.holdemresources.net/hune">HoldemResources.net</a>, heads-up Nash equilibrium, no ante.</figcaption></figure>
+</section>
+<section>
+  <h2>Hands that leave the range and come back</h2>
+  <p>You would expect a hand worth shoving with a deeper stack to stay worth shoving with a shorter one. Three hands clearly break that rule: 43s, 53s and 63s. A fourth, 65o, does so in our solution but not in the chart, and its second stretch is worth too little to call. Small connected cards rarely win by high card, so they need the big blind to fold; as stacks shorten, the big blind stops folding. At the very shortest stacks nearly anything is worth it again.</p>
+  <figure><div class="plot short" id="gaps"></div><figcaption>Stacks at which each hand is shoved. The published chart gives the gaps for 43s, 53s and 63s only in footnotes; the solver found them without being told. Every other gap on the 0.1 big-blind grid is worth less than <span data-num="pushfold_ranges/largest_other_gap_bb|.3f"></span> big blinds, small enough to be noise in the equity table.</figcaption></figure>
+</section>
+<section>
+  <h2>Is the difference from the chart just noise?</h2>
+  <p>It looks that way. The hand-against-hand equities behind these ranges are simulated. Rebuilding them from fresh random boards, at the same size, changes <span data-num="pushfold_noise/replicate_flip_count|d"></span> of <span data-num="pushfold_noise/decisions|,d"></span> decisions. The published chart differs from us on <span data-num="pushfold_noise/chart_disagreements|d"></span>. A perfect opponent would gain at most <span data-num="pushfold_ranges/summary/max_chart_shove_loss|.4f"></span> big blinds per hand against someone shoving by the chart.</p>
+</section>
+<section>
+  <h2>What a simple rule costs</h2>
+  <p>Shoving a fixed share of hands is easy to remember. This is what it gives up per hand compared with equilibrium.</p>
+  <div class="controls" id="ctl2"></div>
+  <figure><div class="plot" id="rules"></div><figcaption>"Best top share" picks the best single cutoff for each stack, ranking hands by equity against a random hand. What it still loses is the price of ignoring which hands play well when called.</figcaption></figure>
+  <details><summary>Show the numbers</summary><div id="rulestab"></div></details>
+</section>
+</main>
+<script src="vendor/plotly-cartesian.min.js"></script>
+<script src="data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/ranges.js"></script>
+</body>
+</html>

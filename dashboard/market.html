@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market-making game</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+<header class="top"><h1>Making a market against someone who may know more</h1>
+<p class="lede">Three cards from one to ten add up to the value of an asset. The maker sees one card and quotes a bid and an ask. The taker sees another card, then buys, sells or passes. The third stays hidden.</p></header>
+<section style="padding-top:16px">
+  <h2>One round at a time</h2>
+  <div class="controls" id="ctl"></div>
+  <div class="deal" id="deal"></div>
+  <div class="ladder" id="ladder" role="img"></div>
+  <p id="story" aria-live="polite"></p>
+  <div class="controls" style="margin-top:8px"><button id="prev" type="button">Previous round</button><button id="next" type="button">Next round</button>
+    <div class="slider"><label class="label" for="rd">Round <output id="rdo"></output></label><input type="range" id="rd" min="0" value="0"></div></div>
+  <figure><div class="plot short" id="run"></div><figcaption>The maker's running profit over these rounds. Each round settles at the true value, so profit is cash plus inventory times value.</figcaption></figure>
+</section>
+<section>
+  <h2>Profit over <span data-num="mm_matches/rounds|,d"></span> rounds</h2>
+  <p>Same maker, same deals, four different takers. Thin lines are the <span data-num="mm_matches/makers/equilibrium/random/stats/pnl/n|d"></span> seeds; the thick line is their average. Informed and adaptive nearly coincide: the adaptive taker reads the maker as well as the informed one within its first <span data-num="mm_matches/block|d"></span> rounds.</p>
+  <figure><div class="plot" id="paths"></div></figure>
+</section>
+<section>
+  <h2>Where the money goes, per trade</h2>
+  <p>Every trade earns half the spread. Against that, the taker trades when the asset is worth more, or less, than the maker's card suggests. That is adverse selection, and it is close to zero against a random taker.</p>
+  <figure><div class="plot" id="edge"></div><figcaption>Bars add up to the edge per trade, shown as a dot. Error bars are one standard error across <span data-num="mm_matches/makers/equilibrium/random/stats/pnl/n|d"></span> seeds; most are smaller than the dot.</figcaption></figure>
+  <div id="edgetab" style="margin-top:14px"></div>
+  <p class="small soft" style="margin-top:14px">Informed knows its own card and our quoting policy and responds perfectly. Insider also sees the hidden card, which our maker was not designed for. Adaptive starts out knowing only its own card and learns from revealed values what each quote means.</p>
+</section>
+<section class="split">
+  <div>
+    <h2>Why not just quote fair value?</h2>
+    <p>Because the quote is a signal. If a high card always produced a high quote, the taker could read the card off the price. The solver quotes close to the middle for almost every card instead.</p>
+    <div id="signal"></div>
+    <p class="small soft" style="margin-top:12px">Worst case per round, with <span data-num="mm_structure/noise|x100 .0f"></span>% of the flow coming from noise traders.</p>
+  </div>
+  <figure><div class="plot" id="quotes"></div></figure>
+</section>
+<section class="split">
+  <div>
+    <h2>Why always the widest spread?</h2>
+    <p>Noise traders in this game trade whatever the price, so a wider spread earns more from them and gives informed traders less to pick off. Nothing pushes back. Offering narrower spreads as well adds nothing to the maker's value in any of the <span data-num="mm_structure/spread_cases|d"></span> cases tried.</p>
+    <p>Real spreads stay finite because customers leave when prices get worse. This game leaves that out.</p>
+  </div>
+  <figure><div class="plot" id="spread"></div><figcaption>Exact value to the maker per round.</figcaption></figure>
+</section>
+<section>
+  <h2>Reacting to the last trade</h2>
+  <p>With two rounds, the maker can move its quote after seeing the first trade. That is worth nothing when informed traders have no edge to begin with, because then a trade carries no news. When they do, it is worth a lot: in the ten-card game with a spread of 4 it recovers everything informed traders would have made in the second round.</p>
+  <div id="second"></div>
+  <p class="small soft" style="margin-top:14px">Players here do not mind risk, so there is no reason to shade quotes just to reduce inventory. Any reaction to a trade is about information.</p>
+</section>
+</main>
+<script src="vendor/plotly-cartesian.min.js"></script>
+<script src="data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/market.js"></script>
+</body>
+</html>
